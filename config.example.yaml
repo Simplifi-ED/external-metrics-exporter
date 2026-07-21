@@ -46,6 +46,7 @@ providers:
     aksResourceId: ""
   external:
     enabled: true
+    # Opt-in example adapter: set env EME_ENABLE_MOCKCLOUD=1 (see docs/providers/example.md)
     probe:
       enabled: true
       timeout: 5s

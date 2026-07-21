@@ -1,0 +1,26 @@
+name: Good first issue
+description: Small, well-scoped task for new contributors
+title: "good first issue: "
+labels: ["good-first-issue", "help-wanted"]
+body:
+  - type: textarea
+    id: task
+    attributes:
+      label: Task
+    validations:
+      required: true
+  - type: textarea
+    id: files
+    attributes:
+      label: Suggested files / packages
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+    validations:
+      required: true
+  - type: markdown
+    attributes:
+      value: Keep scope small — docs, tests, or a single Match/parser edge case.

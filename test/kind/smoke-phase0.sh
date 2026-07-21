@@ -16,7 +16,7 @@ kind_test_require_docker_running
 kind_test_require_kind_version
 
 echo "==> ensuring kind cluster exists"
-bash "$KIND_DIR/setup-macos.sh"
+bash "$KIND_DIR/setup.sh"
 
 echo "==> building local image $IMAGE_NAME"
 docker build -t "$IMAGE_NAME" "$ROOT_DIR"

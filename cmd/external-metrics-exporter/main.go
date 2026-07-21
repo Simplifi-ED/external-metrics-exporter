@@ -37,6 +37,7 @@ import (
 	"github.com/omnivya/external-metrics-exporter/internal/privacy"
 	"github.com/omnivya/external-metrics-exporter/internal/probe"
 	"github.com/omnivya/external-metrics-exporter/internal/provider"
+	"github.com/omnivya/external-metrics-exporter/internal/provider/mockcloud"
 	"github.com/omnivya/external-metrics-exporter/internal/quota"
 	runtimeobs "github.com/omnivya/external-metrics-exporter/internal/runtime"
 	"github.com/omnivya/external-metrics-exporter/internal/scheduler"
@@ -291,8 +292,13 @@ func main() {
 	}
 
 	if cfg.Providers.External.Enabled {
+		reg := provider.DefaultRegistry()
+		if os.Getenv("EME_ENABLE_MOCKCLOUD") == "1" {
+			reg = provider.WithMockcloud(reg, mockcloud.New())
+			log.Printf("provider registry: mockcloud example adapter enabled (EME_ENABLE_MOCKCLOUD=1)")
+		}
 		providerEng = &provider.Engine{
-			Store: st, Registry: provider.DefaultRegistry(), TenantID: tenantID,
+			Store: st, Registry: reg, TenantID: tenantID,
 		}
 		runProviderClassify := func(runCtx context.Context) {
 			res, err := providerEng.ClassifyEndpoints(runCtx)

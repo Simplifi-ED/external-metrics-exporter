@@ -1,0 +1,27 @@
+name: Metric mapping discussion
+description: Discuss how native metrics map to omnivya_dependency_*
+title: "metrics: "
+labels: ["metrics-contract"]
+body:
+  - type: input
+    id: provider
+    attributes:
+      label: Provider / source
+    validations:
+      required: true
+  - type: textarea
+    id: natives
+    attributes:
+      label: Native metric names
+    validations:
+      required: true
+  - type: textarea
+    id: proposed
+    attributes:
+      label: Proposed omnivya_dependency_* mapping
+    validations:
+      required: true
+  - type: textarea
+    id: cardinality
+    attributes:
+      label: Label / cardinality concerns
