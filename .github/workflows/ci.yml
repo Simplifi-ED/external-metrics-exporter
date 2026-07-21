@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Vet
+        run: go vet ./...
+      - name: Test
+        run: go test ./...
+      - name: Docs coherence
+        run: bash scripts/check-docs.sh
+
+  quickstart-scripts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Quick Start script paths exist
+        run: |
+          bash scripts/check-docs.sh
+          grep -q 'setup.sh' test/kind/smoke-phase0.sh || grep -q 'setup-macos.sh' test/kind/smoke-phase0.sh
+          test -f test/kind/setup.sh
+          ! grep -q 'intended for macOS' test/kind/setup.sh

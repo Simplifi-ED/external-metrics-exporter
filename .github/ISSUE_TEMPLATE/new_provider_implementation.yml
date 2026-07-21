@@ -1,0 +1,88 @@
+name: New provider implementation
+description: Propose implementing a provider adapter or cloud backend
+title: "provider: implement "
+labels: ["help-wanted"]
+body:
+  - type: input
+    id: target
+    attributes:
+      label: Target provider
+      placeholder: aws / gcp / stripe / …
+    validations:
+      required: true
+  - type: textarea
+    id: resources
+    attributes:
+      label: Resources supported (initial scope)
+    validations:
+      required: true
+  - type: textarea
+    id: discovery
+    attributes:
+      label: Discovery method
+      description: Hostname, ARN, tags, Asset Inventory, etc.
+    validations:
+      required: true
+  - type: textarea
+    id: auth
+    attributes:
+      label: Authentication method
+      description: IRSA, Workload Identity Federation, none (probe-only), …
+    validations:
+      required: true
+  - type: textarea
+    id: native
+    attributes:
+      label: Native metrics / APIs
+    validations:
+      required: true
+  - type: textarea
+    id: mapping
+    attributes:
+      label: Mapping to RED / USE / Golden Signals / quotas / health
+      description: Must land on omnivya_dependency_* — no dashboard renames
+    validations:
+      required: true
+  - type: textarea
+    id: quotas
+    attributes:
+      label: Quotas / limits approach
+  - type: textarea
+    id: labels
+    attributes:
+      label: Prometheus labels (cardinality plan)
+    validations:
+      required: true
+  - type: textarea
+    id: cache_rl
+    attributes:
+      label: Cache and rate-limiting strategy
+    validations:
+      required: true
+  - type: textarea
+    id: perms
+    attributes:
+      label: Permissions required (IAM / RBAC)
+    validations:
+      required: true
+  - type: textarea
+    id: tests
+    attributes:
+      label: Test strategy (fakes, LocalStack, net/http/httptest, kind)
+    validations:
+      required: true
+  - type: textarea
+    id: docs
+    attributes:
+      label: Documentation plan
+  - type: textarea
+    id: security
+    attributes:
+      label: Security / sensitive data impact
+      description: Confirm Secret values are never read; list any API data accessible
+    validations:
+      required: true
+  - type: textarea
+    id: cost
+    attributes:
+      label: Provider API cost risks

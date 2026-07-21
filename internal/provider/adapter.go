@@ -85,6 +85,8 @@ func (r *Registry) Match(ctx context.Context, endpoint model.Endpoint) (Adapter,
 	return nil, false
 }
 
+// DefaultRegistry returns built-in adapters.
+// mockcloud is pedagogical and registered when EME_ENABLE_MOCKCLOUD=1 (see WithMockcloud).
 func DefaultRegistry() *Registry {
 	return NewRegistry(
 		NewKnownDomainAdapter("stripe", []string{"api.stripe.com", "files.stripe.com"}),
@@ -92,6 +94,14 @@ func DefaultRegistry() *Registry {
 		NewGenericHTTPS(),
 		NewGenericTCP(),
 	)
+}
+
+// WithMockcloud prepends the example mockcloud adapter (no cloud credentials).
+func WithMockcloud(r *Registry, a Adapter) *Registry {
+	if r == nil {
+		return NewRegistry(a)
+	}
+	return NewRegistry(append([]Adapter{a}, r.All()...)...)
 }
 
 func hostMatches(hostname string, domains []string) bool {

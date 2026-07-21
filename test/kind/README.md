@@ -1,6 +1,6 @@
-# kind test environment (macOS)
+# kind test environment (macOS + Linux)
 
-This folder provides a minimal local Kubernetes environment to validate upcoming phases on macOS.
+This folder provides a local Kubernetes environment to validate the exporter.
 
 ## Prerequisites
 
@@ -15,26 +15,22 @@ Use **1.35.5** instead:
 
 ```bash
 K8S_NODE_IMAGE='kindest/node:v1.35.5@sha256:ce977ae6d65918d0b58a5f8b5e940429c2ce42fa3a5619ec2bbc60b949c0ac95' \
-  bash test/kind/setup-macos.sh
+  bash test/kind/setup.sh
 ```
 
 If you already have a cluster on an older image (e.g. v1.32.x), recreate it:
 
 ```bash
 bash test/kind/teardown.sh
-bash test/kind/setup-macos.sh
+bash test/kind/setup.sh
 ```
 
-Install on macOS:
+Install (macOS Homebrew example; on Linux use your package manager or `go install`):
 
 ```bash
-# kind v0.32.0+ (pick one)
 go install sigs.k8s.io/kind@v0.32.0
-# or
-/opt/homebrew/bin/brew install kind
-
-# kubectl (if not already via Rancher/Docker Desktop)
-/opt/homebrew/bin/brew install kubectl
+# macOS:
+# /opt/homebrew/bin/brew install kind kubectl
 ```
 
 Ensure `~/go/bin` is on your PATH if you installed kind with Go:
@@ -45,6 +41,8 @@ kind version   # must be v0.32.0+ for Kubernetes 1.36
 ```
 
 Scripts auto-prepend common paths: `~/go/bin`, `~/.rd/bin`, `/opt/homebrew/bin`.
+
+`test/kind/setup-macos.sh` remains a thin wrapper around `setup.sh` for older docs.
 
 ### Troubleshooting
 
@@ -86,13 +84,13 @@ Quote URLs in zsh (`?` is a glob otherwise).
 ## Create cluster
 
 ```bash
-bash test/kind/setup-macos.sh
+bash test/kind/setup.sh
 ```
 
 Optional custom name:
 
 ```bash
-CLUSTER_NAME=observer-dev bash test/kind/setup-macos.sh
+CLUSTER_NAME=observer-dev bash test/kind/setup.sh
 ```
 
 ## Verify

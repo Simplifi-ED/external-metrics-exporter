@@ -1,0 +1,22 @@
+name: Documentation improvement
+description: Fix or clarify docs
+title: "docs: "
+labels: ["documentation"]
+body:
+  - type: input
+    id: path
+    attributes:
+      label: Document path
+      placeholder: README.md / docs/...
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is wrong or missing
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change

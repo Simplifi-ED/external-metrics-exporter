@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Provider architecture
+    url: https://github.com/Simplifi-ED/external-metrics-exporter/blob/main/docs/provider-architecture.md
+    about: Read before proposing a new provider
+  - name: Contributing guide
+    url: https://github.com/Simplifi-ED/external-metrics-exporter/blob/main/CONTRIBUTING.md
+    about: Setup, tests, and PR checklist

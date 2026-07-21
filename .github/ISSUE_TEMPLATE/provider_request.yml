@@ -1,0 +1,29 @@
+name: Provider request
+description: Request support for a cloud or SaaS provider
+title: "provider: request "
+labels: ["help-wanted", "discovery"]
+body:
+  - type: dropdown
+    id: provider
+    attributes:
+      label: Provider family
+      options: [AWS, Azure, GCP, SaaS, Other]
+    validations:
+      required: true
+  - type: input
+    id: resources
+    attributes:
+      label: Resources / services needed
+      placeholder: e.g. RDS, SQS, Stripe Balance API
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why this matters for Kubernetes dependency observability
+    validations:
+      required: true
+  - type: markdown
+    attributes:
+      value: |
+        Please read [docs/providers/README.md](../blob/main/docs/providers/README.md) before filing.
