@@ -1,0 +1,68 @@
+server:
+  httpAddress: ":8080"
+  metricsAddress: ":9090"
+
+kubernetes:
+  enabled: false
+  tenantId: default
+  clusterId: local
+  clusterName: local
+  kubeconfig: ""
+  inCluster: false
+
+discovery:
+  kubernetesInterval: 2m
+  cloudInventoryInterval: 10m
+  metricDefinitionInterval: 6h
+  privateEndpointInterval: 10m
+  identityInterval: 15m
+
+runtime:
+  dnsEvidenceTTL: 1h
+  networkEvidenceTTL: 30m
+  dependencyInactiveAfter: 24h
+
+confidence:
+  confirmedThreshold: 0.80
+  activeThreshold: 0.50
+  candidateThreshold: 0.20
+
+collection:
+  interval: 1m
+  lookback: 5m
+  batchSize: 50
+  maxRetries: 5
+
+cardinality:
+  maxSeriesPerResource: 5000
+  maxSeriesGlobal: 500000
+  maxDimensionValues: 100
+
+providers:
+  azure:
+    enabled: false
+    useWorkloadIdentity: true
+    subscriptions: []
+    aksResourceId: ""
+  external:
+    enabled: true
+    probe:
+      enabled: true
+      timeout: 5s
+      maxConcurrent: 8
+
+export:
+  prometheus:
+    enabled: true
+  otlp:
+    enabled: false
+    endpoint: ""
+    maxQueueSize: 100
+  events:
+    enabled: true
+
+store:
+  path: ./data/observer.db
+
+privacy:
+  mode: strict
