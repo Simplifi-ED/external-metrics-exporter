@@ -42,6 +42,7 @@ need test/kind/deploy-observability.sh
 need test/kind/port-forward.sh
 need test/kind/dashboards/omnivya-dependency-sre.json
 need docs/ci-github-actions.yml
+need .github/workflows/ci.yml
 need .github/PULL_REQUEST_TEMPLATE.md
 
 echo "==> README must reference provider contribution path"

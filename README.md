@@ -1,5 +1,6 @@
 # External Metrics Exporter
 
+[![CI](https://github.com/Simplifi-ED/external-metrics-exporter/actions/workflows/ci.yml/badge.svg)](https://github.com/Simplifi-ED/external-metrics-exporter/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-0B3D2E.svg)](LICENSE)
 [![Go](https://img.shields.io/badge/Go-1.26-00ADD8?logo=go&logoColor=white)](go.mod)
 [![Contributor Covenant](https://img.shields.io/badge/Contributor%20Covenant-2.1-4C1.svg)](CODE_OF_CONDUCT.md)

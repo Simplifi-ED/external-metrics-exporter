@@ -1,20 +1,19 @@
-# GitHub Actions CI template
+# GitHub Actions CI
 
-The live workflow file lives at [ci-github-actions.yml](ci-github-actions.yml).
+Active workflow: [`.github/workflows/ci.yml`](../.github/workflows/ci.yml).
 
-To enable CI on GitHub, copy it to `.github/workflows/ci.yml` using an account/token with the **`workflow`** OAuth scope (fine-grained: “Workflows: Read and write”):
+Template copy (kept in sync for docs): [`ci-github-actions.yml`](ci-github-actions.yml).
 
-```bash
-mkdir -p .github/workflows
-cp docs/ci-github-actions.yml .github/workflows/ci.yml
-git add .github/workflows/ci.yml
-git commit -m "ci: enable GitHub Actions test and docs checks"
-git push
-```
+Jobs:
 
-Until that lands, run locally:
+- `go vet` / `go test ./...`
+- `bash scripts/check-docs.sh`
+- Quick Start script path sanity checks
+
+Local equivalent:
 
 ```bash
+go vet ./...
 go test ./...
 bash scripts/check-docs.sh
 ```
