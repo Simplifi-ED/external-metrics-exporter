@@ -1,0 +1,465 @@
+{
+  "annotations": { "list": [] },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "links": [],
+  "panels": [
+    {
+      "type": "row",
+      "title": "Overview",
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 0 },
+      "collapsed": false,
+      "id": 100
+    },
+    {
+      "id": 1,
+      "title": "Store",
+      "type": "stat",
+      "gridPos": { "h": 4, "w": 3, "x": 0, "y": 1 },
+      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "targets": [{ "expr": "omnivya_store_up", "legendFormat": "store", "refId": "A" }],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [{ "type": "value", "options": { "0": { "text": "DOWN", "color": "red" }, "1": { "text": "UP", "color": "green" } } }],
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "red", "value": null }, { "color": "green", "value": 1 }] }
+        }
+      },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "background", "graphMode": "none" }
+    },
+    {
+      "id": 2,
+      "title": "Workloads",
+      "type": "stat",
+      "gridPos": { "h": 4, "w": 3, "x": 3, "y": 1 },
+      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "targets": [{ "expr": "omnivya_workloads_discovered", "refId": "A" }],
+      "fieldConfig": { "defaults": { "thresholds": { "mode": "absolute", "steps": [{ "color": "blue", "value": null }] } } },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "value", "graphMode": "area" }
+    },
+    {
+      "id": 3,
+      "title": "Endpoints",
+      "type": "stat",
+      "gridPos": { "h": 4, "w": 3, "x": 6, "y": 1 },
+      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "targets": [{ "expr": "omnivya_endpoints_discovered", "refId": "A" }],
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "value", "graphMode": "area" }
+    },
+    {
+      "id": 4,
+      "title": "Deps probed (series)",
+      "type": "stat",
+      "gridPos": { "h": 4, "w": 3, "x": 9, "y": 1 },
+      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "targets": [{ "expr": "count(omnivya_dependency_requests_total{tenant_id=~\"$tenant_id\",namespace=~\"$namespace\",workload=~\"$workload\",resource_id=~\"$resource_id\",dependency_provider=~\"$provider\"}) or vector(0)", "refId": "A" }],
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "value", "graphMode": "none" }
+    },
+    {
+      "id": 5,
+      "title": "Critical / degraded",
+      "type": "stat",
+      "gridPos": { "h": 4, "w": 4, "x": 12, "y": 1 },
+      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "targets": [{ "expr": "count(omnivya_dependency_health{tenant_id=~\"$tenant_id\",namespace=~\"$namespace\",workload=~\"$workload\",resource_id=~\"$resource_id\",dependency_provider=~\"$provider\"} >= 2) or vector(0)", "refId": "A" }],
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "orange", "value": 1 }, { "color": "red", "value": 3 }] }
+        }
+      },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "background", "graphMode": "none" }
+    },
+    {
+      "id": 6,
+      "title": "Max sample age",
+      "type": "stat",
+      "gridPos": { "h": 4, "w": 4, "x": 16, "y": 1 },
+      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "targets": [{ "expr": "max(omnivya_dependency_sample_age_seconds{tenant_id=~\"$tenant_id\",namespace=~\"$namespace\",workload=~\"$workload\",resource_id=~\"$resource_id\",dependency_provider=~\"$provider\"}) or vector(0)", "refId": "A" }],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "yellow", "value": 120 }, { "color": "red", "value": 300 }] }
+        }
+      },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "background", "graphMode": "none" }
+    },
+    {
+      "id": 7,
+      "title": "Error ratio (global)",
+      "type": "stat",
+      "gridPos": { "h": 4, "w": 4, "x": 20, "y": 1 },
+      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "targets": [{ "expr": "sum(omnivya_dependency_errors_total{tenant_id=~\"$tenant_id\",namespace=~\"$namespace\",workload=~\"$workload\",resource_id=~\"$resource_id\",dependency_provider=~\"$provider\"}) / clamp_min(sum(omnivya_dependency_requests_total{tenant_id=~\"$tenant_id\",namespace=~\"$namespace\",workload=~\"$workload\",resource_id=~\"$resource_id\",dependency_provider=~\"$provider\"}), 1)", "refId": "A" }],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1,
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "orange", "value": 0.05 }, { "color": "red", "value": 0.2 }] }
+        }
+      },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "background", "graphMode": "none" }
+    },
+
+    {
+      "type": "row",
+      "title": "Golden Signals",
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 5 },
+      "collapsed": false,
+      "id": 101
+    },
+    {
+      "id": 10,
+      "title": "Traffic (requests)",
+      "description": "Golden Signal — Traffic. Last observed request/probe count per dependency.",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 6 },
+      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "targets": [{ "expr": "omnivya_dependency_requests_total{tenant_id=~\"$tenant_id\",namespace=~\"$namespace\",workload=~\"$workload\",resource_id=~\"$resource_id\",dependency_provider=~\"$provider\"}", "legendFormat": "{{workload}} → {{resource_id}}", "refId": "A" }],
+      "fieldConfig": { "defaults": { "unit": "short", "custom": { "drawStyle": "line", "fillOpacity": 15, "showPoints": "never", "spanNulls": true } } },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom", "calcs": ["lastNotNull", "max"] }, "tooltip": { "mode": "multi" } }
+    },
+    {
+      "id": 11,
+      "title": "Errors",
+      "description": "Golden Signal — Errors. Failed probes / error counts per dependency.",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 6 },
+      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "targets": [{ "expr": "omnivya_dependency_errors_total{tenant_id=~\"$tenant_id\",namespace=~\"$namespace\",workload=~\"$workload\",resource_id=~\"$resource_id\",dependency_provider=~\"$provider\"}", "legendFormat": "{{workload}} → {{resource_id}}", "refId": "A" }],
+      "fieldConfig": { "defaults": { "unit": "short", "custom": { "drawStyle": "line", "fillOpacity": 20, "showPoints": "never" }, "color": { "mode": "palette-classic" } } },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom", "calcs": ["lastNotNull", "max"] }, "tooltip": { "mode": "multi" } }
+    },
+    {
+      "id": 12,
+      "title": "Latency",
+      "description": "Golden Signal — Latency (seconds).",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 14 },
+      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "targets": [{ "expr": "omnivya_dependency_latency_seconds{tenant_id=~\"$tenant_id\",namespace=~\"$namespace\",workload=~\"$workload\",resource_id=~\"$resource_id\",dependency_provider=~\"$provider\"}", "legendFormat": "{{workload}} → {{resource_id}}", "refId": "A" }],
+      "fieldConfig": { "defaults": { "unit": "s", "custom": { "drawStyle": "line", "fillOpacity": 10, "showPoints": "never" } } },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom", "calcs": ["lastNotNull", "mean", "max"] }, "tooltip": { "mode": "multi" } }
+    },
+    {
+      "id": 13,
+      "title": "Saturation",
+      "description": "Golden Signal — Saturation ratio (when capacity limits are known).",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 14 },
+      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "targets": [{ "expr": "omnivya_dependency_saturation_ratio{tenant_id=~\"$tenant_id\",namespace=~\"$namespace\",workload=~\"$workload\",resource_id=~\"$resource_id\",dependency_provider=~\"$provider\"}", "legendFormat": "{{workload}} → {{resource_id}}", "refId": "A" }],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1,
+          "custom": { "drawStyle": "line", "fillOpacity": 15, "showPoints": "never" },
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "orange", "value": 0.7 }, { "color": "red", "value": 0.9 }] }
+        }
+      },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom", "calcs": ["lastNotNull", "max"] }, "tooltip": { "mode": "multi" } }
+    },
+
+    {
+      "type": "row",
+      "title": "RED method",
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 22 },
+      "collapsed": false,
+      "id": 102
+    },
+    {
+      "id": 20,
+      "title": "R — Rate",
+      "description": "RED Rate: request/probe volume by dependency.",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 23 },
+      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "targets": [{ "expr": "omnivya_dependency_requests_total{tenant_id=~\"$tenant_id\",namespace=~\"$namespace\",workload=~\"$workload\",resource_id=~\"$resource_id\",dependency_provider=~\"$provider\"}", "legendFormat": "{{resource_id}} ({{dependency_provider}})", "refId": "A" }],
+      "fieldConfig": { "defaults": { "unit": "short", "custom": { "drawStyle": "bars", "fillOpacity": 60, "stacking": { "mode": "normal" } } } },
+      "options": { "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["lastNotNull"] }, "tooltip": { "mode": "multi" } }
+    },
+    {
+      "id": 21,
+      "title": "E — Errors (ratio)",
+      "description": "RED Errors: errors / requests per dependency.",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 23 },
+      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "targets": [{ "expr": "omnivya_dependency_errors_total{tenant_id=~\"$tenant_id\",namespace=~\"$namespace\",workload=~\"$workload\",resource_id=~\"$resource_id\",dependency_provider=~\"$provider\"} / clamp_min(omnivya_dependency_requests_total{tenant_id=~\"$tenant_id\",namespace=~\"$namespace\",workload=~\"$workload\",resource_id=~\"$resource_id\",dependency_provider=~\"$provider\"}, 1)", "legendFormat": "{{resource_id}}", "refId": "A" }],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1,
+          "custom": { "drawStyle": "line", "fillOpacity": 25, "showPoints": "auto" },
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "orange", "value": 0.05 }, { "color": "red", "value": 0.2 }] },
+          "color": { "mode": "thresholds" }
+        }
+      },
+      "options": { "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["lastNotNull", "max"] }, "tooltip": { "mode": "multi" } }
+    },
+    {
+      "id": 22,
+      "title": "D — Duration",
+      "description": "RED Duration: latency distribution across dependencies.",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 23 },
+      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "targets": [{ "expr": "omnivya_dependency_latency_seconds{tenant_id=~\"$tenant_id\",namespace=~\"$namespace\",workload=~\"$workload\",resource_id=~\"$resource_id\",dependency_provider=~\"$provider\"}", "legendFormat": "{{resource_id}}", "refId": "A" }],
+      "fieldConfig": { "defaults": { "unit": "s", "custom": { "drawStyle": "line", "fillOpacity": 10, "showPoints": "never" } } },
+      "options": { "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["lastNotNull", "mean", "p95"] }, "tooltip": { "mode": "multi" } }
+    },
+    {
+      "id": 23,
+      "title": "RED table — per dependency",
+      "type": "table",
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 31 },
+      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "targets": [
+        { "expr": "omnivya_dependency_requests_total{tenant_id=~\"$tenant_id\",namespace=~\"$namespace\",workload=~\"$workload\",resource_id=~\"$resource_id\",dependency_provider=~\"$provider\"}", "format": "table", "instant": true, "refId": "A" },
+        { "expr": "omnivya_dependency_errors_total{tenant_id=~\"$tenant_id\",namespace=~\"$namespace\",workload=~\"$workload\",resource_id=~\"$resource_id\",dependency_provider=~\"$provider\"}", "format": "table", "instant": true, "refId": "B" },
+        { "expr": "omnivya_dependency_latency_seconds{tenant_id=~\"$tenant_id\",namespace=~\"$namespace\",workload=~\"$workload\",resource_id=~\"$resource_id\",dependency_provider=~\"$provider\"}", "format": "table", "instant": true, "refId": "C" },
+        { "expr": "omnivya_dependency_health{tenant_id=~\"$tenant_id\",namespace=~\"$namespace\",workload=~\"$workload\",resource_id=~\"$resource_id\",dependency_provider=~\"$provider\"}", "format": "table", "instant": true, "refId": "D" }
+      ],
+      "options": { "showHeader": true, "cellHeight": "sm", "footer": { "show": false } },
+      "transformations": [
+        { "id": "seriesToColumns", "options": { "byField": "resource_id" } },
+        { "id": "organize", "options": { "excludeByName": { "Time": true, "tenant_id": true, "cluster": true, "dependency_id": true, "region": true, "__name__": true }, "renameByName": { "Value #A": "requests", "Value #B": "errors", "Value #C": "latency_s", "Value #D": "health", "workload": "workload", "namespace": "namespace", "dependency_provider": "provider", "resource_id": "dependency" } } },
+        { "id": "sortBy", "options": { "sort": [{ "field": "errors", "desc": true }] } }
+      ]
+    },
+
+    {
+      "type": "row",
+      "title": "USE method",
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 39 },
+      "collapsed": false,
+      "id": 103
+    },
+    {
+      "id": 30,
+      "title": "U — Utilization",
+      "description": "USE Utilization: usage / limit when capacity is known.",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 40 },
+      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "targets": [{ "expr": "omnivya_dependency_utilization_ratio{tenant_id=~\"$tenant_id\",namespace=~\"$namespace\",workload=~\"$workload\",resource_id=~\"$resource_id\",dependency_provider=~\"$provider\"}", "legendFormat": "{{resource_id}}", "refId": "A" }],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1,
+          "custom": { "drawStyle": "line", "fillOpacity": 20 },
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "orange", "value": 0.7 }, { "color": "red", "value": 0.9 }] }
+        }
+      },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" }, "tooltip": { "mode": "multi" } }
+    },
+    {
+      "id": 31,
+      "title": "S — Saturation",
+      "description": "USE Saturation: how close to capacity headroom exhaustion.",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 40 },
+      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "targets": [{ "expr": "omnivya_dependency_saturation_ratio{tenant_id=~\"$tenant_id\",namespace=~\"$namespace\",workload=~\"$workload\",resource_id=~\"$resource_id\",dependency_provider=~\"$provider\"}", "legendFormat": "{{resource_id}}", "refId": "A" }],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1,
+          "custom": { "drawStyle": "line", "fillOpacity": 20 },
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "orange", "value": 0.7 }, { "color": "red", "value": 0.9 }] }
+        }
+      },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" }, "tooltip": { "mode": "multi" } }
+    },
+    {
+      "id": 32,
+      "title": "E — Remaining capacity",
+      "description": "USE Errors / headroom: remaining capacity ratio (1 − utilization).",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 40 },
+      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "targets": [
+        { "expr": "omnivya_dependency_capacity_remaining{tenant_id=~\"$tenant_id\",namespace=~\"$namespace\",workload=~\"$workload\",resource_id=~\"$resource_id\",dependency_provider=~\"$provider\"}", "legendFormat": "remaining {{resource_id}}", "refId": "A" },
+        { "expr": "omnivya_dependency_quota_remaining_ratio{tenant_id=~\"$tenant_id\"}", "legendFormat": "{{resource_id}} {{quota_name}}", "refId": "B" }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1,
+          "custom": { "drawStyle": "line", "fillOpacity": 15 },
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "red", "value": null }, { "color": "orange", "value": 0.2 }, { "color": "green", "value": 0.4 }] }
+        }
+      },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" }, "tooltip": { "mode": "multi" } }
+    },
+
+    {
+      "type": "row",
+      "title": "Health & freshness",
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 48 },
+      "collapsed": false,
+      "id": 104
+    },
+    {
+      "id": 40,
+      "title": "Dependency health (0 unknown · 1 healthy · 2 degraded · 3 critical)",
+      "type": "timeseries",
+      "gridPos": { "h": 7, "w": 16, "x": 0, "y": 49 },
+      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "targets": [{ "expr": "omnivya_dependency_health{tenant_id=~\"$tenant_id\",namespace=~\"$namespace\",workload=~\"$workload\",resource_id=~\"$resource_id\",dependency_provider=~\"$provider\"}", "legendFormat": "{{workload}} → {{resource_id}}", "refId": "A" }],
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "max": 3,
+          "custom": { "drawStyle": "line", "fillOpacity": 10, "showPoints": "always" },
+          "mappings": [
+            { "type": "value", "options": { "0": { "text": "unknown" }, "1": { "text": "healthy" }, "2": { "text": "degraded" }, "3": { "text": "critical" } } }
+          ]
+        }
+      },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" }, "tooltip": { "mode": "multi" } }
+    },
+    {
+      "id": 41,
+      "title": "Sample age",
+      "type": "timeseries",
+      "gridPos": { "h": 7, "w": 8, "x": 16, "y": 49 },
+      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "targets": [{ "expr": "omnivya_dependency_sample_age_seconds{tenant_id=~\"$tenant_id\",namespace=~\"$namespace\",workload=~\"$workload\",resource_id=~\"$resource_id\",dependency_provider=~\"$provider\"}", "legendFormat": "{{resource_id}}", "refId": "A" }],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "custom": { "drawStyle": "line", "fillOpacity": 10 },
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "yellow", "value": 120 }, { "color": "red", "value": 300 }] }
+        }
+      },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" }, "tooltip": { "mode": "multi" } }
+    },
+
+    {
+      "type": "row",
+      "title": "Platform (exporter)",
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 56 },
+      "collapsed": true,
+      "id": 105,
+      "panels": [
+        {
+          "id": 50,
+          "title": "Runtime event ingest",
+          "type": "timeseries",
+          "gridPos": { "h": 7, "w": 12, "x": 0, "y": 57 },
+          "datasource": { "type": "prometheus", "uid": "${datasource}" },
+          "targets": [
+            { "expr": "rate(omnivya_runtime_events_accepted_total[5m])", "legendFormat": "accepted/s", "refId": "A" },
+            { "expr": "rate(omnivya_runtime_events_unresolved_total[5m])", "legendFormat": "unresolved/s", "refId": "B" },
+            { "expr": "rate(omnivya_runtime_events_errors_total[5m])", "legendFormat": "errors/s", "refId": "C" }
+          ],
+          "fieldConfig": { "defaults": { "unit": "ops", "custom": { "drawStyle": "line", "fillOpacity": 15 } } }
+        },
+        {
+          "id": 51,
+          "title": "Azure collection",
+          "type": "timeseries",
+          "gridPos": { "h": 7, "w": 12, "x": 12, "y": 57 },
+          "datasource": { "type": "prometheus", "uid": "${datasource}" },
+          "targets": [
+            { "expr": "rate(omnivya_metric_collection_success_total[5m])", "legendFormat": "success/s", "refId": "A" },
+            { "expr": "rate(omnivya_metric_collection_failures_total[5m])", "legendFormat": "fail/s", "refId": "B" },
+            { "expr": "rate(omnivya_metric_collection_throttled_total[5m])", "legendFormat": "throttled/s", "refId": "C" }
+          ],
+          "fieldConfig": { "defaults": { "unit": "ops", "custom": { "drawStyle": "line", "fillOpacity": 15 } } }
+        }
+      ]
+    }
+  ],
+  "schemaVersion": 39,
+  "tags": ["omnivya", "external-metrics", "sre", "red", "use", "golden-signals"],
+  "templating": {
+    "list": [
+      {
+        "name": "datasource",
+        "type": "datasource",
+        "query": "prometheus",
+        "current": { "selected": true, "text": "VictoriaMetrics", "value": "victoria-metrics" },
+        "hide": 0,
+        "includeAll": false,
+        "multi": false,
+        "options": [],
+        "refresh": 1
+      },
+      {
+        "name": "tenant_id",
+        "type": "query",
+        "datasource": { "type": "prometheus", "uid": "${datasource}" },
+        "query": "label_values(omnivya_dependency_requests_total, tenant_id)",
+        "current": { "selected": true, "text": "All", "value": "$__all" },
+        "includeAll": true,
+        "allValue": ".*",
+        "multi": true,
+        "refresh": 2,
+        "sort": 1
+      },
+      {
+        "name": "namespace",
+        "type": "query",
+        "datasource": { "type": "prometheus", "uid": "${datasource}" },
+        "query": "label_values(omnivya_dependency_requests_total{tenant_id=~\"$tenant_id\"}, namespace)",
+        "current": { "selected": true, "text": "All", "value": "$__all" },
+        "includeAll": true,
+        "allValue": ".*",
+        "multi": true,
+        "refresh": 2,
+        "sort": 1
+      },
+      {
+        "name": "workload",
+        "type": "query",
+        "datasource": { "type": "prometheus", "uid": "${datasource}" },
+        "query": "label_values(omnivya_dependency_requests_total{tenant_id=~\"$tenant_id\",namespace=~\"$namespace\"}, workload)",
+        "current": { "selected": true, "text": "All", "value": "$__all" },
+        "includeAll": true,
+        "allValue": ".*",
+        "multi": true,
+        "refresh": 2,
+        "sort": 1
+      },
+      {
+        "name": "resource_id",
+        "label": "dependency",
+        "type": "query",
+        "datasource": { "type": "prometheus", "uid": "${datasource}" },
+        "query": "label_values(omnivya_dependency_requests_total{tenant_id=~\"$tenant_id\",namespace=~\"$namespace\",workload=~\"$workload\"}, resource_id)",
+        "current": { "selected": true, "text": "All", "value": "$__all" },
+        "includeAll": true,
+        "allValue": ".*",
+        "multi": true,
+        "refresh": 2,
+        "sort": 1
+      },
+      {
+        "name": "provider",
+        "type": "query",
+        "datasource": { "type": "prometheus", "uid": "${datasource}" },
+        "query": "label_values(omnivya_dependency_requests_total{tenant_id=~\"$tenant_id\"}, dependency_provider)",
+        "current": { "selected": true, "text": "All", "value": "$__all" },
+        "includeAll": true,
+        "allValue": ".*",
+        "multi": true,
+        "refresh": 2,
+        "sort": 1
+      }
+    ]
+  },
+  "time": { "from": "now-1h", "to": "now" },
+  "timezone": "browser",
+  "title": "Omnivya · Dependency SRE (Golden / RED / USE)",
+  "uid": "eme-observer",
+  "version": 2,
+  "refresh": "30s"
+}

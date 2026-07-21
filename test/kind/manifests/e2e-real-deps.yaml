@@ -1,0 +1,373 @@
+# E2E real backends + consumer for kind validation (3 levels).
+# L1: public internet (declared on consumer — no Service here)
+# L2: in-cluster HTTP mocks with external-looking FQDNs (CoreDNS hosts)
+# L3: in-cluster Postgres/Redis with Azure-like FQDNs (CoreDNS hosts)
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: e2e-real
+  labels:
+    app.kubernetes.io/part-of: external-metrics-exporter-e2e
+---
+# --- L2: healthy HTTP mock (external-looking FQDN via CoreDNS) ---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: mock-payments-nginx
+  namespace: e2e-real
+data:
+  default.conf: |
+    server {
+      listen 80;
+      server_name _;
+      location / {
+        add_header Content-Type "application/json" always;
+        return 200 '{"status":"ok","service":"mock-payments"}\n';
+      }
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mock-payments
+  namespace: e2e-real
+  labels:
+    app: mock-payments
+    e2e-level: "2"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mock-payments
+  template:
+    metadata:
+      labels:
+        app: mock-payments
+        e2e-level: "2"
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:1.27-alpine
+          ports:
+            - containerPort: 80
+              name: http
+          volumeMounts:
+            - name: conf
+              mountPath: /etc/nginx/conf.d
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 2
+            periodSeconds: 5
+      volumes:
+        - name: conf
+          configMap:
+            name: mock-payments-nginx
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mock-payments
+  namespace: e2e-real
+  labels:
+    app: mock-payments
+    e2e-level: "2"
+spec:
+  selector:
+    app: mock-payments
+  ports:
+    - name: http
+      port: 80
+      targetPort: 80
+---
+# --- L2: mock SaaS that returns rate-limit headers (USE/quota path) ---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: mock-ratelimit-nginx
+  namespace: e2e-real
+data:
+  default.conf: |
+    server {
+      listen 80;
+      server_name _;
+      location / {
+        add_header X-RateLimit-Limit "1000" always;
+        add_header X-RateLimit-Remaining "640" always;
+        add_header X-RateLimit-Reset "1700000000" always;
+        add_header Content-Type "text/plain" always;
+        return 200 'mock-ratelimit-ok\n';
+      }
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mock-ratelimit
+  namespace: e2e-real
+  labels:
+    app: mock-ratelimit
+    e2e-level: "2"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mock-ratelimit
+  template:
+    metadata:
+      labels:
+        app: mock-ratelimit
+        e2e-level: "2"
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:1.27-alpine
+          ports:
+            - containerPort: 80
+              name: http
+          volumeMounts:
+            - name: conf
+              mountPath: /etc/nginx/conf.d
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 2
+            periodSeconds: 5
+      volumes:
+        - name: conf
+          configMap:
+            name: mock-ratelimit-nginx
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mock-ratelimit
+  namespace: e2e-real
+  labels:
+    app: mock-ratelimit
+    e2e-level: "2"
+spec:
+  selector:
+    app: mock-ratelimit
+  ports:
+    - name: http
+      port: 80
+      targetPort: 80
+---
+# --- L3: Postgres (Azure-like FQDN via CoreDNS) ---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: e2e-postgres
+  namespace: e2e-real
+  labels:
+    app: e2e-postgres
+    e2e-level: "3"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: e2e-postgres
+  template:
+    metadata:
+      labels:
+        app: e2e-postgres
+        e2e-level: "3"
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:16-alpine
+          env:
+            - name: POSTGRES_PASSWORD
+              value: e2e-only-not-a-secret
+            - name: POSTGRES_DB
+              value: app
+          ports:
+            - containerPort: 5432
+              name: pg
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-U", "postgres"]
+            initialDelaySeconds: 3
+            periodSeconds: 5
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: e2e-postgres
+  namespace: e2e-real
+  labels:
+    app: e2e-postgres
+    e2e-level: "3"
+spec:
+  selector:
+    app: e2e-postgres
+  ports:
+    - name: pg
+      port: 5432
+      targetPort: 5432
+---
+# --- L3: Redis (Azure-like FQDN via CoreDNS) ---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: e2e-redis
+  namespace: e2e-real
+  labels:
+    app: e2e-redis
+    e2e-level: "3"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: e2e-redis
+  template:
+    metadata:
+      labels:
+        app: e2e-redis
+        e2e-level: "3"
+    spec:
+      containers:
+        - name: redis
+          image: redis:7-alpine
+          args: ["redis-server", "--save", "", "--appendonly", "no"]
+          ports:
+            - containerPort: 6379
+              name: redis
+          readinessProbe:
+            exec:
+              command: ["redis-cli", "ping"]
+            initialDelaySeconds: 2
+            periodSeconds: 5
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: e2e-redis
+  namespace: e2e-real
+  labels:
+    app: e2e-redis
+    e2e-level: "3"
+spec:
+  selector:
+    app: e2e-redis
+  ports:
+    - name: redis
+      port: 6379
+      targetPort: 6379
+---
+# --- Consumer app declaring L1 + L2 + L3 dependencies ---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: shop-config
+  namespace: e2e-real
+data:
+  # L3 — standard DB / broker connection strings (non-Azure)
+  DATABASE_URL: "postgres://e2e-pg.postgres.database.azure.com:5432/app"
+  REDIS_URL: "redis://e2e-cache.redis.cache.windows.net:6379"
+  MONGO_URI: "mongodb://mongo.prod.example.com:27017/shop"
+  MYSQL_URL: "mysql://mysql.prod.example.com:3306/shop"
+  SQLSERVER_CONNECTION_STRING: "Server=tcp:sql.prod.example.com,1433;Database=shop;User ID=app;Password=not-read-from-here"
+  RABBITMQ_URL: "amqp://rabbit.prod.example.com:5672/"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: shop-api
+  namespace: e2e-real
+  labels:
+    app: shop-api
+    e2e: "true"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: shop-api
+  template:
+    metadata:
+      labels:
+        app: shop-api
+        e2e: "true"
+    spec:
+      containers:
+        - name: app
+          image: nginx:1.27-alpine
+          ports:
+            - containerPort: 80
+              name: http
+          env:
+            # L1 — public internet (real egress)
+            - name: GITHUB_API
+              value: "https://api.github.com"
+            - name: HTTPBIN_PUBLIC
+              value: "https://httpbin.org"
+            # L2 — in-cluster mocks under external-looking FQDNs (HTTP on :80)
+            - name: PAYMENTS_API
+              value: "http://api.mock-payments.example"
+            - name: RATELIMIT_API
+              value: "http://api.mock-ratelimit.example"
+            # L3 / standard DBs — from ConfigMap (values are connection strings; secrets never read)
+            - name: DATABASE_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: shop-config
+                  key: DATABASE_URL
+            - name: REDIS_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: shop-config
+                  key: REDIS_URL
+            - name: MONGO_URI
+              valueFrom:
+                configMapKeyRef:
+                  name: shop-config
+                  key: MONGO_URI
+            - name: MYSQL_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: shop-config
+                  key: MYSQL_URL
+            - name: SQLSERVER_CONNECTION_STRING
+              valueFrom:
+                configMapKeyRef:
+                  name: shop-config
+                  key: SQLSERVER_CONNECTION_STRING
+            - name: RABBITMQ_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: shop-config
+                  key: RABBITMQ_URL
+            # Secret key names only — values must never be read; kind inferred from key name
+            - name: MONGO_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: shop-db-secrets
+                  key: MONGO_PASSWORD
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: shop-db-secrets
+  namespace: e2e-real
+type: Opaque
+stringData:
+  # Present only to exercise key-name inference; exporter must not ingest this value.
+  MONGO_PASSWORD: "e2e-only-not-ingested"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: shop-api
+  namespace: e2e-real
+  labels:
+    app: shop-api
+spec:
+  selector:
+    app: shop-api
+  ports:
+    - name: http
+      port: 80
+      targetPort: 80
